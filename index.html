@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TOEIC with Thanh Thảo</title>
+<meta name="claude:search" content="Trang luyện nghe chép chính tả TOEIC. Chọn bộ đề rồi chọn test, nghe từng câu, gõ lại, chấm điểm, xem lại bài cũ và bấm vào từ để tra nghĩa.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#15302b;--mute:#566d67;--line:#bcd3cb;--acc:#0b7a5e;--on:#fff;--bad:#b3261e;--badbg:#fde3e0;--okbg:#d9f0e6;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1d1a;--card:#172925;--ink:#e3f0eb;--mute:#9ab5ad;--line:#31524a;--acc:#4fd1a5;--on:#06261c;--bad:#ff9d94;--badbg:#4a201d;--okbg:#17432f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1d1a;--card:#172925;--ink:#e3f0eb;--mute:#9ab5ad;--line:#31524a;--acc:#4fd1a5;--on:#06261c;--bad:#ff9d94;--badbg:#4a201d;--okbg:#17432f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Be Vietnam Pro','Noto Sans KR',system-ui,sans-serif}
+main{max-width:46rem;margin:auto;padding:1.25rem}
+h1{font-size:1.6rem;margin:.2rem 0}
+p{color:var(--mute);margin:.3rem 0 1rem}
+button,.file{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:.5rem .8rem;cursor:pointer}
+.main,.file{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button[aria-pressed=true]{background:var(--okbg);border-color:var(--acc)}
+:focus-visible,.file:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.file{display:inline-block}.file input{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.7rem 0}
+#list{display:flex;gap:.4rem;overflow-x:auto;padding:.3rem 0}
+#list button{flex:none;font-weight:400}
+#list button[aria-current=true]{background:var(--acc);color:var(--on)}
+audio{width:100%}
+select{font:inherit;padding:.45rem;border-radius:6px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+textarea{width:100%;font:1.15rem/2.2rem 'Noto Sans KR','Be Vietnam Pro',sans-serif;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:0 .8rem;resize:vertical;background:var(--card) repeating-linear-gradient(transparent 0 calc(2.2rem - 1px),var(--line) calc(2.2rem - 1px) 2.2rem);background-attachment:local}
+#key{font-size:1rem}
+#out{white-space:pre-wrap;overflow-wrap:anywhere;font:1.15rem/2 'Noto Sans KR',sans-serif;background:var(--card);border-radius:6px;padding:.8rem}
+.ok{background:var(--okbg)}.miss{background:var(--badbg);color:var(--bad);font-weight:700}
+.extra{color:var(--bad);text-decoration:line-through}
+[hidden]{display:none!important}
+#script{background:var(--card);border-radius:6px;padding:.8rem;font-size:1.1rem;line-height:2}#script span{cursor:pointer}#script span:hover{background:var(--okbg)}
+#dict{position:sticky;bottom:env(safe-area-inset-bottom,0);background:var(--card);border:2px solid var(--acc);border-radius:8px;padding:.8rem;white-space:pre-wrap;max-height:40vh;overflow:auto}
+#list button.done{background:var(--okbg)}#list button[aria-current=true].done{background:var(--acc)}
+input#pick{font:inherit;padding:.45rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:0;width:11rem}
+.tile{display:block;width:100%;text-align:left;font-size:1.15rem;padding:1.1rem;margin:.6rem 0}
+.bars label{display:block;margin:.4rem 0}.bars progress{display:block;width:100%;height:.8rem;accent-color:var(--acc)}
+#hist details{background:var(--card);border-radius:6px;padding:.5rem .8rem;margin:.4rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#card{display:block;width:100%;min-height:14rem;font-weight:400;font-size:1.2rem;white-space:pre-line;overflow-wrap:anywhere}.add input{font:inherit;padding:.5rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);flex:1 1 9rem;min-width:0}
+#card.front{font-size:2rem;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>TOEIC with Thanh Thảo</h1>
+<nav id="home">
+  <div id="books"><p>Chọn bộ đề</p><button class="tile" id="ets">📁 ETS 2027</button></div>
+  <div id="tests" hidden><div class="row"><button id="toBooks">← Bộ đề</button><b>ETS 2027</b></div><button class="tile" id="t1">📄 TEST 1</button><div class="bars"></div></div>
+  <div id="parts" hidden><div class="row"><button id="toTests">← TEST 1</button><b>Nghe, chép chính tả</b></div><div class="bars"></div><div id="partList"></div></div>
+  <div id="menu" hidden><div class="row"><button id="menuBack">← ETS 2027</button><b>TEST 1</b></div>
+    <button class="tile" id="goDict">🎧 Nghe, chép chính tả</button><button class="tile" id="goCards">🗂️ Flash card</button></div>
+  <div id="cards" hidden><div class="row"><button id="cardBack">← TEST 1</button><b>Flash card</b></div>
+    <button id="card" aria-live="polite"></button>
+    <div class="row"><button id="cPrev">Trước</button><button class="main" id="cFlip">Lật thẻ</button><button id="cNext">Tiếp</button><button id="cShuf">Trộn thẻ</button><span id="cNum"></span></div>
+    <div class="row add"><input id="fW" placeholder="Từ tiếng Anh" aria-label="Từ tiếng Anh" autocapitalize="none"><input id="fP" placeholder="Loại từ" aria-label="Loại từ"><input id="fI" placeholder="Phiên âm" aria-label="Phiên âm"><input id="fM" placeholder="Nghĩa" aria-label="Nghĩa"><button class="main" id="cAdd">Thêm thẻ</button></div>
+    <label class="file">Nhập file Excel<input id="xl" type="file" accept=".xlsx,.xls,.csv"></label> <button id="cClear">Xoá hết thẻ</button>
+    <p>File Excel gồm 4 cột theo thứ tự: Từ tiếng Anh, Loại từ, Phiên âm, Nghĩa. Dòng tiêu đề có hay không đều được.</p><p id="cMsg" aria-live="polite"></p>
+  </div>
+</nav>
+<div id="test" hidden>
+<div class="row"><button id="toParts">← Chọn part</button><b id="partName"></b></div>
+<p>Nghe, gõ lại rồi bấm Chấm bài. Chấm xong, bấm vào từ để xem nghĩa, hoặc bôi đen một cụm từ. Đáp án do máy nghe chép nên có thể sai sót.</p>
+<div class="row"><b id="prog"></b><button class="main" id="cont">Làm tiếp</button></div>
+<div id="list"></div>
+<div class="row"><label for="pick">Làm lại câu:</label><input id="pick" placeholder="vd: 1-5, 8, 10" inputmode="text"><button id="redoMany">Làm lại</button></div>
+<p id="msg" aria-live="polite"></p>
+<section id="work" hidden>
+  <h2 id="name"></h2>
+  <p id="when"></p>
+  <audio id="au" controls></audio>
+  <div class="row">
+    <button class="main" id="play">Phát / dừng</button>
+    <button id="back">Lùi 3 giây</button>
+    <button id="fwd">Tới 3 giây</button>
+    <label>Tốc độ <select id="rate"><option>0.6</option><option>0.75</option><option>0.9</option><option selected>1</option><option>1.15</option></select></label>
+  </div>
+  <div class="row">
+    <button id="a">Đặt điểm A</button><button id="b">Đặt điểm B</button><button id="clr">Bỏ lặp</button>
+    <button id="loop" aria-pressed="false">Lặp cả bài</button>
+  </div>
+  <p>Phím tắt: Alt + K phát/dừng, Alt + J lùi, Alt + L tới.</p>
+  <textarea id="text" rows="6" placeholder="Nghe rồi gõ lại ở đây…" spellcheck="false"></textarea>
+    <div class="row">
+    <button class="main" id="check">Chấm bài</button>
+    <button id="redo">Làm lại câu này</button><button id="show">Xem lời</button><button id="prev">Bài trước</button><button id="next">Bài tiếp</button>
+  </div>
+  <div id="script" hidden></div>
+  <div id="dict" hidden aria-live="polite"></div>
+  <div id="res" hidden aria-live="polite"><h3 id="score"></h3><p>Nền đỏ là chỗ bạn thiếu hoặc sai, chữ gạch ngang là chỗ bạn gõ thừa. Dấu câu và khoảng trắng không tính điểm.</p><div id="out"></div></div>
+  <div id="hist"></div>
+</section>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),au=$('au');
+let files=[],cur=-1,A=null,B=null,url;
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const DATA=[["1", "A. One of the men is sweeping the floor. B. One of the men is holding a clipboard. C. One of the men is putting on a hard hat. D. One of the men is talking on the phone."], ["2", "A. She's lifting her handbag. B. She's taking off her scarf. C. She's examining a piece of jewelry. D. She's reaching for a plastic bottle."], ["3", "A. They're setting up a canopy. B. They're lounging on chairs. C. They're painting the exterior of a truck. D. They're removing furniture from a vehicle."], ["4", "A. One of the people is organizing tools in a shed. B. One of the people is fixing a fence. C. Some people are paving a walkway. D. some people are working in a garden"], ["5", "A. The people are waiting in a lobby. B. The people are stepping into an elevator. C. One of the people is pulling some luggage. D. One of the people is washing a window."], ["6", "A. Barriers have been set up on a street. B. A street sign is being installed. C. There is a stairway outside a building. D. A car is parked in front of an outdoor cafe."], ["7", "Do you have time to review the contract today or tomorrow? A. Let's do it now. B. A nice view from the office window. C. It was a great show."], ["8", "Who do I ask about ordering office supplies? A. Okay, that works. B. That was a surprise order. C. Giovanni, I believe."], ["9", "Why is the company hiring more software developers? A. Several interesting speakers. B. Because they want to expand the gaming department. C. Try restarting your computer."], ["10", "When do we have to return the keys to the security desk? A. By the end of the day. B. The lobby is empty. C. On the desk."], ["11", "Would you like your furniture to be covered before we move it? A. At the front entrance. B. No, I don't think that's necessary. C. He moved to Chicago last year."], ["12", "How often is the laboratory equipment inspected? A. No, I have plenty. B. Every week. C. By checking in the cabinets."], ["13", "Weren't we supposed to receive the supplies by now? A. Yes, maybe we can confirm with the vendor. B. These packages are heavy. C. I received my degree last year."], ["14", "Should I dry clean this jacket or hand wash it? A. It's going to cool down this evening. B. The instructions are on the label. C. The shipping is included in the price."], ["15", "Who will lead the seminar on Friday? A. In conference room B. B. I agree. It's a good program. C. Abdell will be doing it."], ["16", "Can't we just put these leftover boxes in the storage room? A. We expect to arrive by five o'clock. B. No, we've used up all the extra space. C. Sure, I'll send it by overnight mail."], ["17", "Is this the only booth selling these t-shirts? A. I already bought one. B. A large size, please. C. Try checking the event directory."], ["18", "There isn't any more coffee in the break room. A. The shop across the street is really good. B. The lock is broken. C. We need a hundred copies."], ["19", "How many flower bouquets are we supposed to make today? A. I made a three-tier cake. B. Each guest needs a name badge. C. Susanna keeps track of all the orders."], ["20", "Will the seasonal workers for the assembly line be prepared for the holiday rush? A. Look at that long line of cars. B. The preparations to submit permit requests. C. Absolutely. The orientation is scheduled for next week."], ["21", "You've watched the training video, haven't you? A A daily commuter train B Yes, but it's been a while C Did you adjust the settings?"], ["22", "Are you interested in seeing the new exhibit at the Art Museum after work today? A. Yes, I bought one too. B. You can borrow it, but I'll need it back Tuesday. C. No, unfortunately, I have a late appointment."], ["23", "Why aren't the presentation handouts printed yet? A. Sure, it's a 15% discount. B. Have you checked your mailbox? C. Only on Saturdays."], ["24", "Has Ms. Ogawa revised the partnership agreement? A. Because the sorting machine needs a new part. B. I'm waiting to hear back. C. Did the clothing shipment arrive yet?"], ["25", "Mr. Cohen's flight is arriving this afternoon. A. I can go to the airport. B. We watched them on Monday. C. The bus to New York."], ["26", "Who's finalizing the budget report? A. Yes, they did see the news report. B. I'm working on it now. C. In the drawer by the window."], ["27", "Can you pick up the lumber from the store? A. A five-gallon paint can. B. Okay, when do you need it? C. He doesn't work there anymore."], ["28", "How can I find the exhibit hall at this trade show? A. There's an information booth in the lobby. B. That'll be $25. C. I got a new printer last week."], ["29", "Do you want me to order lunch for the meeting? A. Yes, I've seen that movie. B. In alphabetical order. C. It's been postponed to 5 o'clock."], ["30", "What's the delivery person supposed to do when he arrives? A. Two slices of pizza and a large drink. B. No, it's on the left. C. The order was cancelled."], ["31", "Where is a quiet place for me to take a phone call? A. The project status update. B. Oh, that's a nice conference center. C. I won't be using my office for a while."], ["32-34", "Where did all the brass wall decorations in the stock room go? The wall decor selection is looking sparse and I want to put some more out for sale. Oh, we're not continuing the brass products. Instead, we're going to move the mirrors over to that section. Actually, could you give me a hand moving the mirrors later this afternoon? Sure. By the way, when will we learn more about the construction plans? Are we going to close this summer for the store's showroom to be expanded? I haven't heard yet. My hope is we'll know soon. number 32 where is the conversation most likely taking place? number 33 what does the woman ask for help with? What does the woman hope to learn more about soon?"], ["35-37", "Let's decide how much space we'll need to rent for the new Brookmere branch office. We need to ensure that there's enough space for all the employees. Do we know how many people are transferring? Yes, Mr. Alonma has sent the list of employees to be transferred to the new branch. Sounds good. Let's figure out how many square meters we'll need and speak to the Brookmere Property Manager by next week. What is the speaker's company planning? Number 36. What does the man say Mr. Olaanma has sent? What will the speakers do by next week?"], ["38-40", "I've confirmed our booth reservation for the next Lux Pro Beauty trade show. Okay, I'll make a list of our hair styling tools like hair dryers and curlers for our booth. We should especially promote our dry swift hair dryer to show how quickly it can dry hair without any heat damage. Sounds good. I'll have marketing prepare brochures that highlight the benefits of DrySwift. Good idea. By the way, Amina wanted to talk to us about the product demonstration she's going to lead. Amina, do you have time to talk now? Sure. I was thinking, instead of using a plastic mannequin head, we could recruit volunteers from the attendees to demo our products. What are the speakers discussing? What does the speakers company produce? What does Amina suggest?"], ["41-43", "Hikaru, I know you've been researching a replacement for the software we currently use to issue water bills to our customers. Have you found anything promising? I found a few options that would allow us to generate water bills that have a better layout than our bills have now. Great! Could you prepare a comparison of the top options for our next meeting? It's important we choose one that staff won't find difficult to use after the transition. Okay. Question for you. How firm is the price range? One of the options is over our budget, but only by a little bit. I'll have to think about that, but include it in your comparison anyway. Number 41. What type of business do the speakers most likely work for? number 42 what does the man say should be considered in choosing some software number 43 what does the woman ask the man about"], ["44-46", "Thanks again for sending over the edited version of my song. I'm really happy with the way I sound. I'm glad you liked the edits. I'll begin working on layering the instrumental sections next. Is it possible for the final version to be completed by tomorrow? I have a lot of projects right now. I understand. When do you think it can be finished? I need a few days. I'll email it to you on Friday. Number 44. Who most likely is the woman? Number 45 Why does the man say I have a lot of projects right now #46. What Will The Man Do On Friday?"], ["47-49", "We need to finalize the kitchen space for the new house we're designing. You had a call scheduled with the client this morning, right? Do you know if he wants an open floor plan or a more traditional layout? He wants an open design so that when he's cooking he can still talk with his family even if they're in the living room. Yes, open layouts are very popular. I'll work up some sketches this afternoon. I have to leave early today, but I'll put them on your desk before I go. Thanks. Oh, two team members said they can join tomorrow's dinner after all. Could you call the restaurant about our reservation? Will do. What does the man say he will do with some finished sketches? What does the man agree to do?"], ["50-52", "We're close to the publishing deadline for the special holiday issue, and the articles should be sent to the printing team today, but I see one article is still pending. Yes, we're waiting for the writer to send us the final version. Hmm, the edits are minor. Why don't we do them ourselves? I can make the changes and get it ready by tomorrow. Thanks Olga. Meanwhile, I'll inform the printing team about the delay. Please email me the article once it's ready. What industry do the speakers most likely work in? Why does the man thank Olga? What will the man do next?"], ["53-55", "Mateo, I'm calling to check in again about the travel arrangements for employees attending the leadership training in Vancouver. Hi Bianca, I apologize. I meant to respond to your earlier message, but it's been so busy. That's okay. I wanted to let you know I volunteered to drive the team to the airport. I have an electric car and I'm worried about finding parking where I can charge my car's battery. I'm pretty sure that the airport now has a special parking garage with electric vehicle charging stations. I'll check into that for you. Thanks, I'm hoping the airport parking has been upgraded. But I haven't been on a trip for a long time. number 53 Why does the man apologize? number 54 What is the woman concerned about? Number 55. What does the woman imply when she says, \"I haven't been on a trip for a long time.\""], ["56-58", "We need to discuss the transition plan for the new bottle manufacturing company we acquired. How do we ensure a smooth merger? Well, I think we should start by combining both companies' quality control systems into one improved version. I agree. We should get input from staff at both companies. Let's try to get that done by next Friday. We'll need approval from the CEO's office for this. I'm not busy this afternoon, so I can take care of that. What do the speakers want to improve first? What will the man do this afternoon?"], ["59-61", "Zaina, I just read your memo on the roof replacement project. So, you think recycled denim would be the right insulation material to use? Yes, it's eco-friendly and an excellent insulator. Good. Let's go with that. I'm glad that the solar panels the owners chose to install will supply all the energy that the home will need. Yes, but only if they get full sunlight. Then I'll need to set up a meeting next week with the solar panel contractor and the landscaping company. We don't want any trees that could block the sunlight. What is the speaker's business working on? Why is the man pleased? What does the man say he will do?"], ["62-64", "Mr. Kimberer, I just received a call from Ahmed Jabreen asking to change his travel plans. Ahmed's in Cairo this week, demonstrating our new software at the Galaxy Bank branches there, right? What does he need? Well, a potential client in Paris asked to see a demonstration early next week. Ahmed's very excited about the opportunity. I told him I'd check with you before confirming any new arrangements. Yes, that's important. He should go to Paris on the 23rd instead of returning to London. Great. I'll contact the airline to adjust his ticket and then let him know about the new flight. What is Ahmed Jabreen excited about? number 64. Look at the graphic. Which item will be changed?"], ["65-67", "Hi. I'm here to pick up this week's box. The name is Maritz Evans. Sure. Here's your half share. You got a lot of corn this week. Hmm. I'm really able to eat everything I receive, which is concerning. Maybe I should downgrade my subscription. Unfortunately, you've already paid for this share in advance and we cannot offer refunds. Okay. Next year I'll subscribe to the personal share instead. By the way, do you still sell pies and cakes? I need to pick one up for a party. Sure do. They're in the bakery up at the farmhouse. What is the man concerned about? Number 66. Look at the graphic. How much will the man pay for a subscription next year? Where will the man most likely go next?"], ["68-70", "The People's Choice Dining Award winners were just announced on the radio. I heard it on my way into work. Don't keep me in suspense, did we win? We didn't just win. We won the best overall category. That's great. I knew we'd get at least one of the categories this year. We were so close last year. I know. I can't wait to tell everyone about this. Before we start preparing for the dinner service, I'm going to announce the news on our social media channel. Our team will certainly be pleased too. How did the man learn about an award? Look at the graphic. Which restaurant do the speakers work at? What does the man say he will do?"], ["71-73", "In this part of your training, we'll cover pre-departure procedures. As train attendants, it's your responsibility to ensure the train is ready for service before passengers board. All required tasks are on a checklist, which you'll complete and submit to your supervisor. Now, I'm going to hand out copies of the checklist so we can review it together. This copy is yours to keep, so it's a good idea to write down any important notes or reminders on it. What type of business does the speaker most likely work for? What will the speaker give to the listeners? What does the speaker encourage the listeners to do?"], ["74-76", "Have you ever had to suffer through long wait times before your food gets delivered to your door? Introducing RapidBytes, your go-to app for delicious, lightning-fast meals. Whether you're working late or binge-watching your favourite show, RapidBytes delivers hot, satisfying food in minutes. You have a lot of options out there, but trust me, we are the fastest. As a special launch offer, use the promotional code BITE50 to enjoy 50% off your first order. We look forward to serving you! Number 74. What kind of company is being advertised? Number 75. According to the speaker, what is an advantage of a service? How can the listeners receive a discount?"], ["77-79", "It's Emily Breton and I work for Smithville Construction. I'm calling about the recent cement delivery we received from your company. We received Type 2 cement instead of the Type 5 we ordered. We ordered Type 5 because it's more suitable for wet areas and we're using it to build a small bridge across a stream. It's important that we stay on schedule, so please return my call at your earliest convenience to discuss the next steps. Thank you. What is the purpose of the call? What is being constructed? What does the speaker ask the listener to do?"], ["80-82", "Welcome to the monthly Human Resources meeting. We've received feedback from newly hired staff that their onboarding experience was not as smooth as we'd like. They mentioned their laptops weren't ready on the day they joined, which delayed their training. If one of you can address this, please let me know. After all, three new staff members are starting next week. Now Eniola will tell us more about the new security protocols that will be implemented next month. Number 80. Who most likely are the listeners? Number 81. What does the speaker mean when she says, \"Three new staff members are starting next week.\" Number 82. What will Eniola talk about?"], ["83-85", "I'd like to welcome everyone to the main office of Tamsen Logistics, a national leader in cargo shipments and ground deliveries. It's great that so many managers from our business partners could come for this all-day workshop. We'll have three sessions this morning and three more right after we take a break for lunch. There's a cafeteria on the ground floor of this building. Now, before we start, please check the folder in front of you. It has an overview of all of today's sessions, including some information about the workshop leaders. Number 83. Where does the speaker work? Number 84. Why does the speaker say... There's a cafeteria on the ground floor of this building. Number 85. What does the speaker say the listeners can find in their folders?"], ["86-88", "Hi, this is Murat Phillips from Axoy Consulting. You're conducting a leadership seminar at our office next week. I'm calling because the link to the materials you sent us isn't working. Could you please look into it? Also, you requested volunteers from our office to help organize the workshop. We've just hired some interns and it might be good practice for them. Please give me a call back so we can discuss this. What event does the speaker mention? Why is the speaker unable to access some materials? Number 88. Why does the speaker say? We've just hired some interns."], ["89-91", "Earlier this year, environmental regulations were updated, creating higher standards for clean air quality. With this in mind, we hired consultants to assess the air pollution control measures at our copper refining plants. After reviewing the data, it's clear that our systems are not fully compliant with the new standards. Our copper plant emissions are higher than the allowed limits. Now, our consultants have suggested that we install new filtration technology. It could drastically reduce our plants' emissions and allow us to meet the regulatory requirements. I propose that we invite the consultants to come next week to discuss our options for implementing this technology. Number 89. What is the purpose of the meeting? What industry does the speaker most likely work for? What does the speaker propose doing next week?"], ["92-94", "Good morning, everyone. I'm delighted to welcome you to today's special event, the inauguration of the Bradley Macmillan Art Gallery. A celebrated modern artist, Bradley Macmillan was born and raised in this city. The gallery has been named after him to honour his local roots and lifelong connection to the community. This gallery showcases over 50 of Macmillan's most acclaimed pieces, along with a diverse collection of works by other modern and contemporary artists. After our opening reception, I encourage you all to visit the interactive section in the east wing, where you can explore Macmillan's techniques hands-on. Number 93. Why is a building named after Bradley McMillan? What does the speaker encourage the listeners to do?"], ["95-97", "Thanks for joining today's event, everyone. There's a sign-up sheet going around for our newsletter. Please make sure you add your email address. That's the best way to keep up with library events. Okay, let's start our poetry reading. We are so excited to welcome Mr. Pulkit Bora to the library. He's written seven books and the latest one will be out next month. Ever since Mr. Bora won a national prize last year, his schedule has been full. But today I'm thrilled that we get to hear him read. What does the speaker ask the listeners to do? Look at the graphic. When is the talk being given? Number 97. According to the speaker, what happened last year?"], ["98-100", "I have some updates about the job fair our team is attending on Friday. I'm happy to say our preparations are right on schedule. We've already rented the tables and picked up our display materials. Our next task is to go to the convention center tomorrow and set up our booth. What I need now is some volunteers to do this. Setup should take most of the day and lunch will be provided. Please send me an email if you're willing to help out. What event is the speaker discussing? Number 99. Look at the graphic. When does the speaker say volunteers are needed? What does the speaker say will be provided to volunteers?"]],URLS=Object.fromEntries(DATA.map(([k])=>[k,'au/q'+k+'.mp4']));
+files=DATA.map(([k,t])=>({name:'q'+k,k,t}));
+$('list').append(...files.map((f,i)=>{const b=document.createElement('button');b.textContent=f.k;b.onclick=()=>open(i);return b}));
+function open(i){
+  if(i<0||i>=files.length)return;
+  cur=i;const n=files[i].name;
+  au.src=URLS[files[i].k]||'';au.playbackRate=au.defaultPlaybackRate=+$('rate').value;
+  $('name').textContent='Câu '+files[i].k;$('script').hidden=true;$('dict').hidden=true;$('text').value=get('t:'+n);
+  $('res').hidden=true;clearAB();
+  [...$('list').children].forEach((b,j)=>b.setAttribute('aria-current',j==i));
+}
+const toggle=()=>au.paused?au.play():au.pause();
+const seek=d=>au.currentTime=Math.max(0,au.currentTime+d);
+function clearAB(){A=B=null;$('a').textContent='Đặt điểm A';$('b').textContent='Đặt điểm B'}
+$('play').onclick=toggle;$('back').onclick=()=>seek(-3);$('fwd').onclick=()=>seek(3);
+$('rate').onchange=e=>au.playbackRate=au.defaultPlaybackRate=+e.target.value;
+$('a').onclick=()=>{A=au.currentTime;if(B!==null&&B<=A){B=null;$('b').textContent='Đặt điểm B'}$('a').textContent='A: '+A.toFixed(1)+' giây'};
+$('b').onclick=()=>{if(au.currentTime>(A??0)){B=au.currentTime;A=A??0;$('a').textContent='A: '+A.toFixed(1)+' giây';$('b').textContent='B: '+B.toFixed(1)+' giây';au.currentTime=A;au.play()}};
+$('clr').onclick=clearAB;
+$('loop').onclick=e=>{au.loop=!au.loop;e.target.setAttribute('aria-pressed',au.loop)};
+au.ontimeupdate=()=>{if(B!==null&&au.currentTime>=B)au.currentTime=A};
+au.onended=()=>{if(B!==null){au.currentTime=A;au.play()}};
+$('text').oninput=e=>set('t:'+files[cur].name,e.target.value);
+$('prev').onclick=()=>open(cur-1);$('next').onclick=()=>open(cur+1);
+document.onkeydown=e=>{
+  if(!e.altKey||cur<0||$('test').hidden)return;
+  const f={KeyK:toggle,KeyJ:()=>seek(-3),KeyL:()=>seek(3)}[e.code];
+  if(f){e.preventDefault();f()}
+};
+const skip=c=>/[\s\p{P}\p{S}]/u.test(c);
+const norm=w=>w.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9']/g,'').replace(/^(one|two|three|four|five|six|seven|eight|nine|ten)$/,x=>({one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10})[x]);
+function showScript(){
+  const box=$('script');box.hidden=false;box.textContent='';
+  for(const w of files[cur].t.split(/\s+/)){const s=document.createElement('span');s.textContent=w;
+    s.onclick=()=>{if(!String(getSelection()).trim())look(w.replace(/^[^\w$]+|[^\w]+$/g,''))};box.append(s,' ')}
+}
+let sample=null,ctl;
+const ready=window.claude?window.claude.use('sample').then(x=>sample=x):Promise.resolve();
+async function look(term){
+  if(!term)return;const box=$('dict');box.hidden=false;box.textContent=term+': đang tra…';
+  await ready;
+  if(!sample){const l=document.createElement('a');l.href='https://dictionary.cambridge.org/vi/dictionary/english-vietnamese/'+encodeURIComponent(term.toLowerCase());l.target='_blank';l.rel='noopener';l.style.color='var(--acc)';l.textContent='Tra “'+term+'” trên từ điển Cambridge';box.textContent='';box.append(l);return}
+  if(ctl)ctl.abort();const c=ctl=new AbortController();
+  try{await sample('Giải nghĩa cho người Việt học TOEIC. Từ/cụm: "'+term+'". Ngữ cảnh: "'+files[cur].t+'". Trả lời bằng tiếng Việt, văn bản thuần, tối đa 4 dòng: từ (phiên âm IPA) - loại từ; nghĩa trong ngữ cảnh này; cụm từ đi kèm trong câu nếu có; một ví dụ ngắn.',{signal:c.signal,onText:({text})=>{if(c===ctl)box.textContent=text}})}
+  catch(e){if(c===ctl)box.textContent='Chưa tra được nghĩa, hãy bấm lại sau ít phút.'}
+}
+$('script').onmouseup=$('script').ontouchend=()=>setTimeout(()=>{const t=String(getSelection()).trim();if(/\s/.test(t))look(t)},50);
+$('show').onclick=showScript;
+$('check').onclick=()=>{
+  const key=files[cur].t.split(/\s+/),k=key.map(norm),me=$('text').value.split(/\s+/).filter(norm),m=me.length,n=k.length,out=$('out');
+  $('res').hidden=false;out.textContent='';showScript();
+  const d=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=k[i]===norm(me[j])?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+  const add=(t,c)=>{const s=document.createElement('span');s.textContent=t;s.className=c;out.append(s,' ')};
+  let j=0;
+  key.forEach((w,i)=>{
+    while(j<m&&k[i]!==norm(me[j])&&d[i][j+1]>=d[i+1][j])add(me[j++],'extra');
+    if(j<m&&k[i]===norm(me[j])){add(w,'ok');j++}else add(w,'miss');
+  });
+  while(j<m)add(me[j++],'extra');
+  $('score').textContent='Đúng '+d[0][0]+'/'+n+' từ ('+Math.floor(d[0][0]/n*100)+'%)';
+};
+const rec=f=>{try{return JSON.parse(get('r:'+f.name))}catch(e){return null}};
+const btns=[...$('list').children];
+function paint(){
+  let c=0;
+  files.forEach((f,i)=>{const r=rec(f);if(r)c++;btns[i].textContent=(r?'✓ ':'')+f.k;btns[i].classList.toggle('done',!!r)});
+  $('prog').textContent='Đã làm '+c+'/'+files.length+' bài';
+}
+const grade=$('check').onclick,show=open;
+open=i=>{
+  if(i<0||i>=files.length)return;
+  show(i);const r=rec(files[i]);$('when').textContent='';
+  if(r){$('text').value=r.a;grade();$('when').textContent='Đã làm ngày '+r.d+'. Bên dưới là câu trả lời và kết quả của bạn.'}
+  btns[i].scrollIntoView({block:'nearest',inline:'center'});
+};
+$('check').onclick=()=>{
+  if(!$('text').value.trim()){$('when').textContent='Bạn chưa gõ gì nên chưa chấm.';return}
+  grade();set('r:'+files[cur].name,JSON.stringify({a:$('text').value,d:new Date().toLocaleDateString('vi-VN')}));
+  $('when').textContent=get('r:'+files[cur].name)?'Đã lưu bài làm.':'Trình duyệt này không cho lưu bài.';paint();
+};
+const wipe=f=>{set('r:'+f.name,'');set('t:'+f.name,'')};
+$('redo').onclick=()=>{wipe(files[cur]);paint();open(cur)};
+const next=()=>{const i=files.findIndex(f=>!rec(f));return i<0?0:i};
+$('cont').onclick=()=>open(next());
+let armed='';
+$('redoMany').onclick=()=>{
+  const q=$('pick').value,parts=q.split(',').map(x=>x.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/));
+  if(!q.trim()||parts.some(x=>!x)){$('msg').textContent='Nhập số câu, ví dụ: 1-5, 8, 10';return}
+  const hit=files.map((f,i)=>{const [a,b=a]=f.k.split('-').map(Number);return parts.some(m=>+m[1]<=b&&+(m[2]||m[1])>=a)?i:-1}).filter(i=>i>=0);
+  if(!hit.length){$('msg').textContent='Không có câu nào khớp.';return}
+  if(armed!==q){armed=q;$('msg').textContent='Sẽ mở lượt làm mới cho '+hit.length+' bài. Bấm “Làm lại” lần nữa để đồng ý.';return}
+  armed='';hit.forEach(i=>wipe(files[i]));paint();open(hit[0]);$('msg').textContent='Đã mở lại '+hit.length+' bài.';
+};
+paint();$('work').hidden=false;open(next());
+const view=v=>{au.pause();$('home').hidden=v==='test';$('test').hidden=v!=='test';$('books').hidden=v!=='books';$('tests').hidden=v!=='tests';$('parts').hidden=v!=='parts';$('menu').hidden=v!=='menu';$('cards').hidden=v!=='cards';
+  if(v==='test')btns[cur].scrollIntoView({block:'nearest',inline:'center'})};
+$('ets').onclick=$('toTests').onclick=()=>view('tests');
+$('toBooks').onclick=()=>view('books');
+const PARTS=[['Part 1',1,6],['Part 2',7,31],['Part 3',32,70],['Part 4',71,100],['Cả bài',1,100]];
+let part=PARTS[4];
+const inPart=i=>{const n=parseInt(files[i].k);return n>=part[1]&&n<=part[2]};
+const ids=()=>files.map((f,i)=>i).filter(inPart);
+function showPart(){
+  btns.forEach((b,i)=>b.hidden=!inPart(i));
+  const l=ids();$('partName').textContent='TEST 1 · '+part[0];
+  $('prog').textContent='Đã làm '+l.filter(i=>rec(files[i])).length+'/'+l.length+' bài';
+}
+const paintAll=paint,openAny=open;
+paint=()=>{paintAll();showPart()};
+open=i=>{if(i<0||i>=files.length)return;if(!inPart(i)){part=PARTS[4];showPart()}openAny(i)};
+const nextInPart=()=>{const l=ids();return l.find(i=>!rec(files[i]))??l[0]};
+$('cont').onclick=()=>open(nextInPart());
+$('prev').onclick=()=>{if(cur>0&&inPart(cur-1))open(cur-1)};
+$('next').onclick=()=>{if(cur+1<files.length&&inPart(cur+1))open(cur+1)};
+$('toParts').onclick=()=>view('parts');
+$('partList').append(...PARTS.map(p=>{const b=document.createElement('button');b.className='tile';b.textContent=p[0]+' · câu '+p[1]+'–'+p[2];
+  b.onclick=()=>{part=p;showPart();open(nextInPart());view('test')};return b}));
+$('t1').onclick=()=>view('parts');
+const hist=f=>{try{return JSON.parse(get('h:'+f.name))||{n:0,l:[]}}catch(e){return {n:0,l:[]}}};
+files.forEach(f=>{const r=rec(f);if(r&&!hist(f).n)set('h:'+f.name,JSON.stringify({n:1,l:[r]}))});
+const size=f=>{const [a,b=a]=f.k.split('-').map(Number);return b-a+1};
+function bars(){
+  const n=files.map(f=>hist(f).n),total=files.reduce((t,f)=>t+size(f),0),rounds=Math.max(1,...n);
+  document.querySelectorAll('.bars').forEach(box=>{
+    box.textContent='';
+    for(let r=1;r<=rounds;r++){
+      const done=files.reduce((t,f,i)=>t+(n[i]>=r?size(f):0),0),l=document.createElement('label'),g=document.createElement('progress');
+      g.max=total;g.value=done;l.append('Lần '+r+': '+done+'/'+total+' câu',g);box.append(l);
+    }
+  });
+}
+function showHist(){
+  const h=hist(files[cur]),box=$('hist');box.textContent='';
+  h.l.map((r,j)=>({r,no:h.n-h.l.length+j+1})).reverse().forEach(({r,no})=>{
+    const d=document.createElement('details'),t=document.createElement('summary');
+    t.textContent='Lần '+no+' · '+r.d+(r.p?' · '+r.p:'');d.append(t,r.a);box.append(d);
+  });
+}
+$('check').onclick=()=>{
+  const f=files[cur],a=$('text').value;
+  if(!a.trim()){$('when').textContent='Bạn chưa gõ gì nên chưa chấm.';return}
+  grade();
+  if(rec(f)){$('when').textContent='Lượt này đã lưu kết quả đầu tiên. Muốn tính lần mới, bấm “Làm lại câu này” trước.';return}
+  const r={a,d:new Date().toLocaleDateString('vi-VN'),p:$('score').textContent},h=hist(f);
+  set('h:'+f.name,JSON.stringify({n:h.n+1,l:[...h.l,r].slice(-5)}));set('r:'+f.name,JSON.stringify(r));
+  $('when').textContent=rec(f)?'Đã lưu lần làm thứ '+(h.n+1)+'.':'Trình duyệt này không cho lưu bài.';
+  paint();showHist();
+};
+const paintOld=paint,openOld=open;
+paint=()=>{paintOld();bars()};
+open=i=>{if(i<0||i>=files.length)return;openOld(i);showHist()};
+bars();showHist();
+$('t1').onclick=$('toTests').onclick=$('cardBack').onclick=$('toParts').onclick=()=>view('menu');
+$('toParts').onclick=()=>view('parts');
+$('menuBack').onclick=()=>view('tests');
+$('goDict').onclick=()=>view('parts');
+$('goCards').onclick=()=>view('cards');
+const STARTER=[['inspect','động từ','/ɪnˈspekt/','kiểm tra'],['revise','động từ','/rɪˈvaɪz/','chỉnh sửa'],['appointment','danh từ','/əˈpɔɪntmənt/','cuộc hẹn'],['postpone','động từ','/poʊstˈpoʊn/','hoãn lại'],['equipment','danh từ','/ɪˈkwɪpmənt/','thiết bị'],['handout','danh từ','/ˈhændaʊt/','tài liệu phát tay'],['lumber','danh từ','/ˈlʌmbər/','gỗ xẻ'],['canopy','danh từ','/ˈkænəpi/','mái che, lều che'],['pave','động từ','/peɪv/','lát (đường, lối đi)'],['volunteer','danh từ','/ˌvɑːlənˈtɪr/','tình nguyện viên']];
+let deck=null,at=0,back=false,sure=false;
+try{deck=JSON.parse(get('fc:t1'))}catch(e){}
+if(!Array.isArray(deck))deck=STARTER.slice();
+const keep=()=>set('fc:t1',JSON.stringify(deck));
+function draw(){
+  const c=deck[at],el=$('card');el.classList.toggle('front',!back&&!!c);
+  el.textContent=!c?'Chưa có thẻ nào. Hãy nhập file Excel.':back?[c[1],c[2],c[3]].filter(Boolean).join('\n'):c[0];
+  $('cNum').textContent=deck.length?(at+1)+'/'+deck.length:'';
+}
+const go=d=>{if(deck.length){at=(at+d+deck.length)%deck.length;back=false;draw()}};
+$('card').onclick=$('cFlip').onclick=()=>{back=!back;draw()};
+$('cPrev').onclick=()=>go(-1);$('cNext').onclick=()=>go(1);
+$('cShuf').onclick=()=>{for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}at=0;back=false;draw()};
+$('cClear').onclick=()=>{
+  if(!sure){sure=true;$('cMsg').textContent='Bấm “Xoá hết thẻ” lần nữa để đồng ý xoá.';return}
+  sure=false;deck=[];at=0;back=false;keep();draw();$('cMsg').textContent='Đã xoá hết thẻ.';
+};
+$('xl').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;sure=false;
+  try{
+    const buf=await f.arrayBuffer(),wb=/\.csv$/i.test(f.name)?XLSX.read(new TextDecoder().decode(buf),{type:'string'}):XLSX.read(buf);
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}).map(r=>[0,1,2,3].map(i=>String(r[i]??'').trim())).filter(r=>r[0]);
+    if(rows.length&&/^(từ|từ vựng|từ tiếng anh|word|english|vocabulary|tiếng anh)$/i.test(rows[0][0].normalize('NFC')))rows.shift();
+    const have=new Map(deck.map(c=>[c[0].toLowerCase(),c]));let added=0;
+    rows.forEach(r=>{const k=r[0].toLowerCase();if(!have.has(k))added++;have.set(k,r)});
+    deck=[...have.values()];at=0;back=false;keep();draw();
+    $('cMsg').textContent=rows.length?'Đã nhập '+rows.length+' dòng, thêm '+added+' thẻ mới.':'Không thấy từ nào ở cột đầu tiên của trang tính đầu.';
+  }catch(err){$('cMsg').textContent='Không đọc được file này. Hãy thử lưu lại dưới dạng .xlsx.'}
+  e.target.value='';
+};
+draw();
+$('cAdd').onclick=()=>{
+  const r=['fW','fP','fI','fM'].map(id=>$(id).value.trim());sure=false;
+  if(!r[0]||!r[3]){$('cMsg').textContent='Hãy nhập ít nhất từ tiếng Anh và nghĩa.';return}
+  const i=deck.findIndex(c=>c[0].toLowerCase()===r[0].toLowerCase()),old=i>=0;
+  if(old)deck[i]=r;else deck.push(r);
+  at=old?i:deck.length-1;back=false;keep();draw();
+  ['fW','fP','fI','fM'].forEach(id=>$(id).value='');$('fW').focus();
+  $('cMsg').textContent=(old?'Đã cập nhật thẻ “':'Đã thêm thẻ “')+r[0]+'”.';
+};
+['fW','fP','fI','fM'].forEach(id=>$(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('cAdd').click()});
+</script>
+</body>
+</html>
